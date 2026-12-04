@@ -1,0 +1,176 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>我的私人記錄小本本</title>
+
+
+<label for="myInput">名稱：</label>
+<input id="myInput" type="text" placeholder="('登愣～')">
+
+
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: white;
+  color: black;
+  font-family: sans-serif;
+}
+
+h2 { text-align: center; }
+input, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea { height: 180px; }
+
+button {
+  padding: 10px 16px;
+  margin: 5px 2px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: black;
+  font-size: 15px;
+}
+.note {
+  border-bottom: 1px solid #ddd;
+  padding: 12px 0;
+}
+.date { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+
+
+
+<h2>我的私人記錄小本本</h2>
+
+<input id="title" placeholder="請輸入標題">
+
+<textarea id="content" placeholder="要開始記錄囉..."></textarea>
+
+<button onclick="saveNote()">儲存</button>
+<button onclick="clearEditor()">新增記事</button>
+
+<hr>
+
+<h3>記事清單</h3>
+<button onclick="showNotes()">依最新排序</button>
+<button onclick="showTrash()">垃圾桶</button>
+
+<div id="notes"></div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes") || "[]");
+let trash = JSON.parse(localStorage.getItem("trash") || "[]");
+
+function saveNote() {
+  let title = document.getElementById("title").value.trim();
+  let content = document.getElementById("content").value;
+
+  if (!title && !content) {
+    alert("輸入內容！");
+    return;
+  }
+
+  notes.push({
+    id: Date.now(),
+    title: title || "暫無標題喔？",
+    content: content,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("notes", JSON.stringify(notes));
+  clearEditor();
+  showNotes();
+  alert("已儲存！放心吧！");
+}
+
+function clearEditor() {
+  document.getElementById("title").value = "";
+  document.getElementById("content").value = "";
+}
+
+function showNotes() {
+  let box = document.getElementById("notes");
+  box.innerHTML = "";
+
+  [...notes].sort((a,b) => b.id-a.id).forEach(note => {
+    let item = document.createElement("div");
+    item.className = "note";
+
+    let heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    let date = document.createElement("div");
+    date.className = "date";
+    date.textContent = note.date;
+
+    let body = document.createElement("p");
+    body.textContent = note.content;
+
+    let del = document.createElement("button");
+    del.textContent = "移至垃圾桶";
+    del.onclick = () => deleteNote(note.id);
+
+    item.append(heading, date, body, del);
+    box.appendChild(item);
+  });
+}
+
+function deleteNote(id) {
+  let note = notes.find(n => n.id === id);
+  if (!note) return;
+
+  trash.push(note);
+  notes = notes.filter(n => n.id !== id);
+
+  localStorage.setItem("notes", JSON.stringify(notes));
+  
+localStorage.setItem("trash", JSON.stringify(trash));
+  showNotes();
+}
+
+function showTrash() {
+  let box = document.getElementById("notes");
+  box.innerHTML = "";
+
+  trash.forEach(note => {
+    let item = document.createElement("div");
+    item.className = "note";
+
+    let heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    let restore = document.createElement("button");
+    restore.textContent = "複原/還原";
+    restore.onclick = () => {
+      notes.push(note);
+      trash = trash.filter(n => n.id !== note.id);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      localStorage.setItem("trash", JSON.stringify(trash));
+      showTrash();
+    };
+
+    item.append(heading, restore);
+    box.appendChild(item);
+  });
+}
+
+showNotes();
+</script>
+
+</body>
+</html>
