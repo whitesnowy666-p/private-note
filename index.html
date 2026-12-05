@@ -8,6 +8,20 @@
 
 <title>我的私人記錄小本本</title>
 
+<style>
+/* 記事標題與內文：由右往左 */
+input[type="text"],
+textarea {
+  direction: rtl;
+  text-align: right;
+}
+
+/* 文字由上而下自然換行 */
+textarea {
+  writing-mode: horizontal-tb;
+}
+</style>
+
 
 <label for="myInput">名稱：</label>
 <input id="myInput" type="text" placeholder="('登愣～')">
