@@ -15,6 +15,44 @@ textarea {
   text-align: right;
 }
 
+</style>
+
+<body>
+
+  <h1>我的私人記錄小本本</h1>
+
+  <p class="intro">
+    歡迎使用私人記錄小本本。
+    這裡可以記下每天的想法、
+    生活中的事情，以及重要的備忘。
+  </p>
+
+  <hr>
+
+  <h2>新增一篇記錄</h2>
+
+  <p>請先輸入這篇記錄的名稱：</p>
+
+  <input
+    id="myTitle"
+    type="text"
+    placeholder="請輸入標題"
+  >
+
+  <p>接著，在下面寫下想記錄的內容：</p>
+
+  <textarea
+    id="myContent"
+    placeholder="從這裡開始寫下你的內容……"
+    rows="10"
+  ></textarea>
+
+  <p class="hint">
+    小提醒：記得定期保存你的重要記錄。
+  </p>
+
+</body>
+
 /* 文字由上而下自然換行 */
 textarea {
   writing-mode: horizontal-tb;
